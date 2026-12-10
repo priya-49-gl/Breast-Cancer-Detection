@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Breast Cancer Predictor</title>
+  <meta name="description" content="WDBC breast cancer prediction with an XGBoost model, explained with SHAP and LIME." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Breast Cancer Predictor</h1>
+          <p class="sub">WDBC · GA-selected features · <span id="model-name">XGBoost</span></p>
+        </div>
+      </div>
+      <nav class="steps" aria-label="Steps">
+        <a href="#input" class="step active" data-step="input"><b>1</b> Patient features</a>
+        <a href="#result" class="step" data-step="result"><b>2</b> Prediction &amp; explanation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ================= PAGE 1: INPUT ================= -->
+    <section id="page-input" class="page">
+      <div class="page-head">
+        <div>
+          <h2>Patient features</h2>
+          <p class="muted">Enter the 8 features the model was trained on (same units as <code>data.csv</code>), or upload a one-row CSV.</p>
+        </div>
+        <div class="head-actions">
+          <label class="btn ghost" for="csv-file">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16"/></svg>
+            Upload CSV
+          </label>
+          <input id="csv-file" type="file" accept=".csv,text/csv" hidden />
+          <button class="btn ghost" id="btn-template" type="button">CSV template</button>
+        </div>
+      </div>
+
+      <div id="csv-msg" class="notice" hidden></div>
+
+      <div class="examples">
+        <span class="muted small">Try an example from the test set:</span>
+        <div id="example-buttons" class="chips"></div>
+      </div>
+
+      <form id="feature-form" novalidate>
+        <div id="fields" class="fields"></div>
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="btn-clear">Clear</button>
+          <button type="submit" class="btn primary" id="btn-predict">
+            Predict &amp; explain
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= PAGE 2: RESULT ================= -->
+    <section id="page-result" class="page" hidden>
+      <div class="page-head">
+        <div>
+          <h2>Prediction &amp; explanation</h2>
+          <p class="muted">Model output for this patient, with SHAP and LIME feature impacts.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" id="btn-back" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+            Edit features
+          </button>
+          <button class="btn ghost" id="btn-print" type="button">Print / PDF</button>
+        </div>
+      </div>
+
+      <div id="verdict" class="verdict"></div>
+
+      <div class="grid2">
+        <article class="card">
+          <header class="card-head">
+            <h3>SHAP · feature impact</h3>
+            <span class="tag">TreeExplainer · log-odds</span>
+          </header>
+          <p class="muted small">How each feature pushed this patient's score away from the model's average. Bars add up exactly from the base value to the final output.</p>
+          <div id="shap-chart" class="chart"></div>
+          <div id="shap-foot" class="chart-foot"></div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <h3>LIME · local rules</h3>
+            <span class="tag">5,000 samples · Ridge</span>
+          </header>
+          <p class="muted small">A simple linear model fitted around this patient. Each rule's weight is its effect on the probability of malignancy.</p>
+          <div id="lime-chart" class="chart"></div>
+          <div id="lime-foot" class="chart-foot"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <header class="card-head">
+          <h3>Feature summary</h3>
+          <span class="tag">SHAP vs LIME</span>
+        </header>
+        <div class="table-wrap">
+          <table id="summary-table">
+            <thead>
+              <tr><th>Feature</th><th class="num">Value</th><th class="num">SHAP</th><th class="num">LIME</th><th>Direction</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <div id="metrics" class="metrics"></div>
+      <p class="disclaimer">For research and education only. This tool is not a medical device and must not be used to diagnose or treat any patient. All computation runs in your browser; no data is uploaded.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
